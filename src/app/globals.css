@@ -80,8 +80,9 @@
   /* Cinematic placeholder used until real photos are uploaded. */
   .stage-light {
     background:
-      radial-gradient(60% 50% at 50% 70%, rgba(200, 169, 106, 0.08), transparent 70%),
-      radial-gradient(80% 60% at 50% 100%, rgba(167, 171, 179, 0.12), transparent 70%),
-      linear-gradient(180deg, #0a0a0b 0%, #121316 60%, #0a0a0b 100%);
+      radial-gradient(38% 30% at 50% 62%, rgba(244, 244, 242, 0.10), transparent 70%),
+      radial-gradient(70% 45% at 50% 78%, rgba(200, 169, 106, 0.10), transparent 72%),
+      radial-gradient(120% 60% at 50% 110%, rgba(167, 171, 179, 0.16), transparent 70%),
+      linear-gradient(180deg, #08080a 0%, #141518 58%, #0c0c0e 72%, #08080a 100%);
   }
 }

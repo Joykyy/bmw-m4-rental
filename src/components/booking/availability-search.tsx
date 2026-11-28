@@ -65,7 +65,7 @@ export function AvailabilitySearch({ locale, vehicleSlug, labels, errorMessages,
 
   return (
     <div>
-      <form onSubmit={submit} noValidate className={cn("grid gap-4", bar ? "sm:grid-cols-2 lg:grid-cols-[1fr_0.7fr_1fr_0.7fr_auto] lg:items-end" : "sm:grid-cols-2")}>
+      <form onSubmit={submit} noValidate className={cn("grid gap-4", bar ? "sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end" : "sm:grid-cols-2")}>
         <div>
           <Label htmlFor="pickupDate">{labels.pickupDate}</Label>
           <Input id="pickupDate" type="date" required min={todayLocal} value={form.pickupDate} onChange={set("pickupDate")} />

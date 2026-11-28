@@ -15,8 +15,8 @@ import { VehicleVisual } from "./vehicle-visual";
 export function Hero({ locale, d, imageUrl }: { locale: Locale; d: Dictionary; imageUrl?: string | null }) {
   return (
     <section className="relative isolate flex min-h-[92svh] items-end overflow-hidden">
-      <VehicleVisual src={imageUrl} alt={locale === "fr" ? "BMW M4 Competition" : "BMW M4 Competition"} priority zoom className="absolute inset-0 -z-10" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-ink/30" aria-hidden />
+      <VehicleVisual src={imageUrl} alt={locale === "fr" ? "BMW M4 Competition" : "BMW M4 Competition"} priority zoom className="absolute inset-0 -z-10" labelClassName="bottom-auto top-[18%] sm:top-[16%]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/30 to-transparent" aria-hidden />
       <div className="container-luxe pb-20 pt-40 sm:pb-28">
         <p className="eyebrow animate-fade-up mb-6">{d.hero.eyebrow}</p>
         <h1 className="animate-fade-up max-w-4xl text-5xl font-light leading-[1.02] text-paper [animation-delay:120ms] sm:text-7xl lg:text-8xl">{d.hero.title}</h1>

@@ -18,7 +18,10 @@ interface Props {
 export function SiteHeader({ locale, brand, labels, signedIn }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  // The menu closes itself on navigation: it is "open" only for the path it was opened on.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (v: boolean | ((o: boolean) => boolean)) => setOpenOn((typeof v === "function" ? v(open) : v) ? pathname : null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -26,10 +29,9 @@ export function SiteHeader({ locale, brand, labels, signedIn }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -59,7 +61,7 @@ export function SiteHeader({ locale, brand, labels, signedIn }: Props) {
         )}
       >
         <div className="container-luxe flex h-18 items-center justify-between gap-6 sm:h-20">
-          <Link href={p("")} className="font-display text-sm font-medium uppercase tracking-[0.32em] text-paper">
+          <Link href={p("")} className="whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.24em] text-paper sm:text-sm sm:tracking-[0.32em]">
             {brand}
           </Link>
           <nav aria-label="Main" className="hidden lg:block">
