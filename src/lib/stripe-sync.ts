@@ -52,6 +52,12 @@ export async function syncRentalPayment(db: SupabaseClient, paymentId: string): 
   if (p.status !== status) {
     await audit(null, `payment.${status}`, "reservation", p.reservation_id, { payment_id: p.id, stripe_payment_intent_id: piId, source: "stripe" });
     if (status === "succeeded" && p.kind === "rental") await confirmAfterPayment(db, p.reservation_id, p.id, p.amount_cents);
+    if (status === "succeeded" && p.kind === "incident_charge" && p.incident_id) {
+      const { data: inc } = await db.from("incidents").select("charged_cents").eq("id", p.incident_id).single();
+      await db.from("incidents").update({ status: "charge_successful", charged_cents: (inc?.charged_cents ?? 0) + p.amount_cents }).eq("id", p.incident_id);
+      await audit(null, "incident.paid", "incident", p.incident_id, { payment_id: p.id, amount_cents: p.amount_cents, source: "stripe" });
+      await notifyReservation("payment_succeeded", p.reservation_id, { amountCents: p.amount_cents, idempotencyKey: `payment_succeeded:${p.id}` });
+    }
     if (status === "failed") await notifyReservation("payment_failed", p.reservation_id, { idempotencyKey: `payment_failed:${p.id}` });
   }
   await syncRefunds(db, p.id, charge);

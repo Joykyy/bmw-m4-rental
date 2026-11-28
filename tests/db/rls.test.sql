@@ -88,6 +88,18 @@ do $$ declare t uuid; r uuid; a uuid; begin
   exception when unique_violation then null; end;
 end $$;
 
+-- Incidents: a renter cannot see an incident before being notified; payments for incidents must reference one.
+do $$ declare r record; begin
+  select res.id, res.vehicle_id, res.customer_id into r from public.reservations res join public.customers c on c.id = res.customer_id
+    where c.profile_id = '11111111-1111-1111-1111-111111111111' limit 1;
+  insert into public.incidents (reservation_id, vehicle_id, customer_id, type, description) values (r.id, r.vehicle_id, r.customer_id, 'cleaning', 'hidden draft');
+  insert into public.incidents (reservation_id, vehicle_id, customer_id, type, description, renter_notified_at) values (r.id, r.vehicle_id, r.customer_id, 'fuel', 'notified', now());
+  begin
+    insert into public.payments (reservation_id, kind, amount_cents) values (r.id, 'incident_charge', 100);
+    raise exception 'FAIL: incident payment without incident';
+  exception when check_violation then null; end;
+end $$;
+
 -- RLS: Alice sees only her own reservation and customer row.
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
@@ -97,6 +109,7 @@ do $$ begin
   if (select count(*) from public.maintenance_blocks) <> 0 then raise exception 'FAIL: customer sees maintenance'; end if;
   if (select count(*) from public.audit_logs) <> 0 then raise exception 'FAIL: customer sees audit log'; end if;
   if exists (select 1 from public.settings where key = 'compliance') then raise exception 'FAIL: compliance visible'; end if;
+  if (select count(*) from public.incidents) <> 1 then raise exception 'FAIL: renter incident visibility %', (select count(*) from public.incidents); end if;
   if (select count(*) from public.agreement_templates) <> 0 then raise exception 'FAIL: customer sees templates'; end if;
   if (select count(*) from public.document_reviews) <> 0 then raise exception 'FAIL: customer sees document reviews'; end if;
 end $$;

@@ -8,22 +8,10 @@ import { getAllSettings } from "@/lib/data/admin-settings";
 import { allSubmitted, docChecklist, requiredDocTypes } from "@/lib/verification";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
+import { EXT, sniffFile } from "@/lib/file-sniff";
 
 const TYPES = ["drivers_licence_front", "drivers_licence_back", "proof_of_insurance", "faq27_endorsement", "additional_driver_licence", "other"] as const;
-const MIME: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
 const MAX = 15 * 1024 * 1024;
-
-/** Checks the file's magic bytes so a renamed file can't pass as an image or PDF. */
-async function sniff(file: File): Promise<string | null> {
-  const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const hex = Array.from(b).map((x) => x.toString(16).padStart(2, "0")).join("");
-  if (hex.startsWith("ffd8ff")) return "image/jpeg";
-  if (hex.startsWith("89504e47")) return "image/png";
-  if (hex.startsWith("25504446")) return "application/pdf";
-  if (hex.startsWith("52494646") && hex.slice(16, 24) === "57454250") return "image/webp";
-  if (hex.slice(8, 16) === "66747970") return "image/heic"; // ISO-BMFF (HEIC/HEIF)
-  return null;
-}
 
 export type UploadResult = { ok: true } | { ok: false; error: string };
 
@@ -38,8 +26,8 @@ export async function uploadRenterDocument(_: UploadResult | null, form: FormDat
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "no_file" };
   if (file.size > MAX) return { ok: false, error: "too_large" };
-  const realType = await sniff(file);
-  if (!realType || !MIME[realType]) return { ok: false, error: "bad_type" };
+  const realType = await sniffFile(file);
+  if (!realType || !EXT[realType]) return { ok: false, error: "bad_type" };
 
   const db = createSupabaseAdmin();
   if (!db) return { ok: false, error: "not_configured" };
@@ -51,7 +39,7 @@ export async function uploadRenterDocument(_: UploadResult | null, form: FormDat
   }
 
   // Random object name: never derived from the user's file name.
-  const path = `${customer.id}/${type.data}/${crypto.randomUUID()}.${MIME[realType]}`;
+  const path = `${customer.id}/${type.data}/${crypto.randomUUID()}.${EXT[realType]}`;
   const up = await db.storage.from("renter-documents").upload(path, file, { contentType: realType, upsert: false });
   if (up.error) return { ok: false, error: "upload_failed" };
   const { error } = await db.from("renter_documents").insert({
