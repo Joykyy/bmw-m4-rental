@@ -17,6 +17,9 @@ import { ChangeRequest } from "@/components/site/change-request";
 import { CustomerReservationSteps } from "@/components/site/customer-reservation-steps";
 import { ButtonLink } from "@/components/ui/button";
 import { Markdown } from "@/lib/markdown";
+import { integrations } from "@/lib/env";
+import { nowMs } from "@/lib/clock";
+import { AuthorizeDepositButton, PayRentalButton } from "@/components/site/checkout-buttons";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -48,6 +51,7 @@ export default async function CustomerReservation({ params, searchParams }: Page
   const agreement = agreements?.[0];
   const rentalPaid = (payments ?? []).some((p) => p.kind === "rental" && p.status === "succeeded");
   const confirmed = ["confirmed", "active", "completed"].includes(st);
+  const depositOpensAt = new Date(r.pickup_at).getTime() - settings.booking.depositHoldWindowHours * 3600_000;
 
   // Pickup/return instructions are staff-only settings, shown only to confirmed renters.
   let instructions: { pickup: string; ret: string } | null = null;
@@ -76,11 +80,25 @@ export default async function CustomerReservation({ params, searchParams }: Page
       </div>
 
       {sp.paid === "1" && !rentalPaid && <Notice tone="neutral" className="mt-8">{locale === "fr" ? "Merci. Nous attendons la confirmation de Stripe; cette page se mettra à jour dès sa réception." : "Thank you. We are waiting for Stripe's confirmation; this page updates once it arrives."}</Notice>}
+      {sp.deposit === "1" && deposit?.status !== "authorized" && <Notice tone="neutral" className="mt-8">{locale === "fr" ? "Merci. Nous attendons la confirmation de la préautorisation par Stripe." : "Thank you. We are waiting for Stripe to confirm the authorization hold."}</Notice>}
       {x.next[st] && <Notice tone={st === "pending_payment" || st === "pending_verification" ? "warn" : "neutral"} className="mt-8"><strong className="font-medium">{x.nextStep}:</strong> {x.next[st]}</Notice>}
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-12">
-          <CustomerReservationSteps reservationId={r.id} status={st} locale={locale} rentalPaid={rentalPaid} agreement={agreement ?? null} deposit={deposit ?? null} />
+          <CustomerReservationSteps
+            reservationId={r.id}
+            status={st}
+            locale={locale}
+            rentalPaid={rentalPaid}
+            agreement={agreement ?? null}
+            deposit={deposit ?? null}
+            actions={integrations.stripe && pricing ? {
+              pay: st === "pending_payment" ? <PayRentalButton reservationId={r.id} locale={locale} amount={formatMoney(pricing.breakdown.rentalTotalCents, locale, { decimals: true })} /> : undefined,
+              deposit: st === "confirmed" && pricing.deposit_cents > 0 && (!deposit || ["authorization_failed", "pending_authorization", "expired"].includes(deposit.status)) ? (
+                <AuthorizeDepositButton reservationId={r.id} locale={locale} amount={formatMoney(pricing.deposit_cents, locale)} opensAt={depositOpensAt > nowMs() ? formatDateTime(new Date(depositOpensAt).toISOString(), locale, "PPPP p") : null} />
+              ) : undefined,
+            } : undefined}
+          />
 
           <div>
             <h2 className="mb-5 text-xl font-light">{x.dates}</h2>

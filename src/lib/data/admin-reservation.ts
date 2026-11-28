@@ -15,7 +15,7 @@ export async function loadReservationDetail(id: string) {
     db.from("deposit_captures").select("*, deposit_authorizations!inner(reservation_id)").eq("deposit_authorizations.reservation_id", id),
     db.from("rental_agreements").select("*, signatures(*)").eq("reservation_id", id).order("created_at"),
     db.from("vehicle_inspections").select("id, kind, completed_at, odometer_km, fuel_eighths").eq("reservation_id", id),
-    db.from("incidents").select("id, reference, type, status, proposed_charge_cents, charged_cents").eq("reservation_id", id),
+    db.from("incidents").select("id, reference, type, status, proposed_charge_cents, charged_cents, basis_confirmed_at, renter_notified_at").eq("reservation_id", id),
     db.from("notifications").select("template, status, created_at, error").eq("reservation_id", id).order("created_at", { ascending: false }).limit(30),
     db.from("internal_notes").select("id, body, created_at, profiles(full_name)").eq("entity_type", "reservation").eq("entity_id", id).order("created_at", { ascending: false }),
     db.from("audit_logs").select("action, actor_email, created_at, details").eq("entity_type", "reservation").eq("entity_id", id).order("created_at", { ascending: false }).limit(50),
