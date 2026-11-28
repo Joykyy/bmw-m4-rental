@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+@theme {
+  --color-ink: #0a0a0b;
+  --color-ink-2: #111214;
+  --color-graphite: #16171a;
+  --color-graphite-2: #1f2024;
+  --color-graphite-3: #2a2c31;
+  --color-line: #2a2c31;
+  --color-silver: #a7abb3;
+  --color-silver-2: #7d818a;
+  --color-paper: #f4f4f2;
+  --color-gold: #c8a96a;
+  --color-gold-2: #b3945a;
+  --color-ok: #5fb38a;
+  --color-warn: #d9a441;
+  --color-danger: #d2605a;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+
+  --tracking-eyebrow: 0.24em;
+  --ease-luxe: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.7s var(--ease-luxe) both;
+  --animate-slow-zoom: slow-zoom 18s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slow-zoom {
+    from { transform: scale(1.06); }
+    to { transform: scale(1); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ink text-paper font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection { background: var(--color-gold); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; }
+  input, select, textarea { color-scheme: dark; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-luxe { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
+  .eyebrow { @apply text-[11px] font-medium uppercase text-silver; letter-spacing: var(--tracking-eyebrow); }
+  .hairline { @apply border-line; }
+  .prose-luxe { @apply text-silver leading-relaxed; }
+  .prose-luxe h2 { @apply mt-12 mb-4 text-2xl text-paper; }
+  .prose-luxe h3 { @apply mt-8 mb-3 text-lg text-paper; }
+  .prose-luxe p { @apply mb-4; }
+  .prose-luxe ul { @apply mb-4 list-disc pl-5 space-y-1.5; }
+  .prose-luxe a { @apply text-paper underline decoration-gold/60 underline-offset-4 hover:decoration-gold; }
+  .prose-luxe strong { @apply text-paper font-medium; }
+  /* Cinematic placeholder used until real photos are uploaded. */
+  .stage-light {
+    background:
+      radial-gradient(60% 50% at 50% 70%, rgba(200, 169, 106, 0.08), transparent 70%),
+      radial-gradient(80% 60% at 50% 100%, rgba(167, 171, 179, 0.12), transparent 70%),
+      linear-gradient(180deg, #0a0a0b 0%, #121316 60%, #0a0a0b 100%);
+  }
 }
