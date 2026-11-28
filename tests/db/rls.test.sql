@@ -25,9 +25,9 @@ begin
     raise exception 'FAIL: overlapping reservation accepted';
   exception when exclusion_violation then null; end;
 
-  -- A non-blocking request may overlap (it has not taken the dates yet).
+  -- A draft does not hold dates, so it may overlap.
   insert into public.reservations (vehicle_id, customer_id, status, pickup_at, return_at, blocked_until)
-  values (v, b, 'requested', '2026-12-11 15:00Z', '2026-12-13 15:00Z', '2026-12-13 19:00Z');
+  values (v, b, 'draft', '2026-12-11 15:00Z', '2026-12-13 15:00Z', '2026-12-13 19:00Z');
 
   -- Back-to-back after the buffer is fine.
   insert into public.reservations (vehicle_id, customer_id, status, pickup_at, return_at, blocked_until)

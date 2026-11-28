@@ -5,7 +5,7 @@ import { defaultSettings, parseSettings, type Settings } from "@/lib/settings-sc
 
 /**
  * Public-safe settings. Sections are readable by anyone through RLS except
- * `compliance`, which is staff-only and therefore falls back to defaults here.
+ * `compliance` and `private`, which are staff-only and therefore fall back to defaults here.
  */
 export const getSettings = cache(async (): Promise<Settings> => {
   const sb = createSupabasePublic();

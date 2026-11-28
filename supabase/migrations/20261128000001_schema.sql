@@ -106,7 +106,7 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 
 -- ─── Settings & content ─────────────────────────────────────────────────
 create table public.settings (
-  key text primary key check (key in ('business', 'booking', 'eligibility', 'taxes', 'fees', 'compliance')),
+  key text primary key check (key in ('business', 'booking', 'eligibility', 'taxes', 'fees', 'compliance', 'private')),
   value jsonb not null,
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles (id)
@@ -206,6 +206,8 @@ create table public.reservations (
   add_on_codes text[] not null default '{}',
   additional_drivers jsonb not null default '[]'::jsonb,
   customer_notes text,
+  -- Unconfirmed requests hold the dates only until this time (expired by cron).
+  hold_expires_at timestamptz,
   payment_due_at timestamptz,
   approved_at timestamptz,
   approved_by uuid references public.profiles (id),
@@ -222,7 +224,7 @@ create table public.reservations (
   check (blocked_until >= return_at),
   -- Double-booking guard: no two calendar-blocking reservations may overlap for a vehicle.
   constraint reservations_no_overlap exclude using gist (vehicle_id with =, blocked_period with &&)
-    where (status in ('pending_approval', 'pending_payment', 'confirmed', 'active'))
+    where (status in ('requested', 'pending_verification', 'pending_approval', 'pending_payment', 'confirmed', 'active'))
 );
 create index reservations_customer_idx on public.reservations (customer_id, created_at desc);
 create index reservations_status_idx on public.reservations (status, pickup_at);
@@ -233,7 +235,7 @@ create trigger reservations_updated before update on public.reservations for eac
 create or replace function public.reservations_check_maintenance() returns trigger
 language plpgsql as $$
 begin
-  if new.status in ('pending_approval', 'pending_payment', 'confirmed', 'active') and exists (
+  if new.status in ('requested', 'pending_verification', 'pending_approval', 'pending_payment', 'confirmed', 'active') and exists (
     select 1 from public.maintenance_blocks m where m.vehicle_id = new.vehicle_id and m.period && tstzrange(new.pickup_at, new.blocked_until, '[)')
   ) then
     raise exception 'vehicle unavailable (maintenance)' using errcode = '23P01';
@@ -249,7 +251,7 @@ begin
   if exists (
     select 1 from public.reservations r
     where r.vehicle_id = new.vehicle_id and r.blocked_period && tstzrange(new.starts_at, new.ends_at, '[)')
-      and r.status in ('pending_approval', 'pending_payment', 'confirmed', 'active')
+      and r.status in ('requested', 'pending_verification', 'pending_approval', 'pending_payment', 'confirmed', 'active')
   ) then
     raise exception 'maintenance overlaps an active reservation' using errcode = '23P01';
   end if;
@@ -322,7 +324,7 @@ returns boolean language sql stable security definer set search_path = public as
     and not exists (
       select 1 from public.reservations r, buffer
       where r.vehicle_id = p_vehicle_id
-        and r.status in ('pending_approval', 'pending_payment', 'confirmed', 'active')
+        and r.status in ('requested', 'pending_verification', 'pending_approval', 'pending_payment', 'confirmed', 'active')
         and r.blocked_period && tstzrange(p_start, p_end + buffer.b, '[)')
     )
     and not exists (

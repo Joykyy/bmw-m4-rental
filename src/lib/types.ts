@@ -55,6 +55,8 @@ export type ReservationStatus =
 
 /** Statuses that occupy the vehicle's calendar (mirrors the DB exclusion constraint). */
 export const BLOCKING_STATUSES: ReservationStatus[] = [
+  "requested",
+  "pending_verification",
   "pending_approval",
   "pending_payment",
   "confirmed",

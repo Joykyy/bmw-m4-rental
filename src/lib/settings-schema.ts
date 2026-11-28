@@ -50,6 +50,8 @@ export const bookingSchema = z.object({
   /** Earliest and latest pickup/return time of day (HH:mm, local time). */
   openingTime: z.string().regex(/^\d{2}:\d{2}$/).default("09:00"),
   closingTime: z.string().regex(/^\d{2}:\d{2}$/).default("20:00"),
+  /** Hours a new request holds the dates while the renter completes verification. */
+  verificationHoldHours: z.number().int().min(1).default(72),
   /** Hours an approved-but-unpaid request keeps the dates blocked. */
   paymentHoldHours: z.number().int().min(1).default(48),
   /** Place the deposit hold at most this many hours before pickup. */
@@ -136,6 +138,12 @@ export const complianceSchema = z.object({
   documentRetentionMonths: z.number().int().min(1).default(24),
 });
 
+/** Staff-only section (RLS). Shown to confirmed renters by server code only. */
+export const privateSchema = z.object({
+  pickupInstructions: bilingual.default({ fr: "", en: "" }),
+  returnInstructions: bilingual.default({ fr: "", en: "" }),
+});
+
 export const settingsSchema = z.object({
   business: businessSchema.default(businessSchema.parse({})),
   booking: bookingSchema.default(bookingSchema.parse({})),
@@ -143,6 +151,7 @@ export const settingsSchema = z.object({
   taxes: taxesSchema.default(taxesSchema.parse({})),
   fees: feesSchema.default(feesSchema.parse({})),
   compliance: complianceSchema.default(complianceSchema.parse({})),
+  private: privateSchema.default(privateSchema.parse({})),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

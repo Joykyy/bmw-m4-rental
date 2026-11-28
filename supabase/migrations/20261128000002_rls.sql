@@ -33,7 +33,7 @@ create policy customers_update_own on public.customers for update to authenticat
   using (profile_id = auth.uid()) with check (profile_id = auth.uid());
 
 -- ─── Public content ─────────────────────────────────────────────────────
-create policy settings_read on public.settings for select to anon, authenticated using (key <> 'compliance' or public.is_staff());
+create policy settings_read on public.settings for select to anon, authenticated using (key not in ('compliance', 'private') or public.is_staff());
 create policy content_pages_read on public.content_pages for select to anon, authenticated using (true);
 create policy faq_read on public.faq_items for select to anon, authenticated using (is_published or public.is_staff());
 create policy testimonials_read on public.testimonials for select to anon, authenticated using (status = 'approved' or public.is_staff());
