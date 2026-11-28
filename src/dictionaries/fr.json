@@ -72,23 +72,56 @@
     "eyebrow": "Pourquoi nous choisir",
     "title": "Pensé dans les moindres détails",
     "items": [
-      { "title": "Une vraie voiture de performance", "body": "Une BMW M4 Competition, préparée et présentée pour chaque location." },
-      { "title": "Tarifs transparents", "body": "La location, les taxes et la préautorisation du dépôt sont présentées séparément avant tout engagement." },
-      { "title": "Service professionnel", "body": "Un interlocuteur direct, de la demande au retour. Aucun centre d'appels." },
-      { "title": "Réservations sécurisées", "body": "Paiements par Stripe. Les documents sont conservés de façon privée et examinés uniquement par notre équipe." },
-      { "title": "Entretien rigoureux", "body": "Inspectée avant et après chaque location, avec un rapport d'état documenté." },
-      { "title": "Expérience personnalisée", "body": "Remise en main propre, présentation de la voiture et horaires flexibles lorsque possible." }
+      {
+        "title": "Une vraie voiture de performance",
+        "body": "Une BMW M4 Competition, préparée et présentée pour chaque location."
+      },
+      {
+        "title": "Tarifs transparents",
+        "body": "La location, les taxes et la préautorisation du dépôt sont présentées séparément avant tout engagement."
+      },
+      {
+        "title": "Service professionnel",
+        "body": "Un interlocuteur direct, de la demande au retour. Aucun centre d'appels."
+      },
+      {
+        "title": "Réservations sécurisées",
+        "body": "Paiements par Stripe. Les documents sont conservés de façon privée et examinés uniquement par notre équipe."
+      },
+      {
+        "title": "Entretien rigoureux",
+        "body": "Inspectée avant et après chaque location, avec un rapport d'état documenté."
+      },
+      {
+        "title": "Expérience personnalisée",
+        "body": "Remise en main propre, présentation de la voiture et horaires flexibles lorsque possible."
+      }
     ]
   },
   "how": {
     "eyebrow": "Fonctionnement",
     "title": "Cinq étapes jusqu'au volant",
     "steps": [
-      { "title": "Choisissez vos dates", "body": "Vérifiez la disponibilité et consultez le détail complet du prix." },
-      { "title": "Soumettez votre demande", "body": "Présentez-vous et indiquez les conducteurs." },
-      { "title": "Complétez la vérification", "body": "Téléversez votre permis et les documents d'assurance exigés." },
-      { "title": "Recevez l'approbation", "body": "Nous examinons votre demande personnellement, puis vous payez la location en toute sécurité." },
-      { "title": "Prenez possession de la voiture", "body": "Nous faisons le tour de la voiture ensemble et signons le rapport d'état." }
+      {
+        "title": "Choisissez vos dates",
+        "body": "Vérifiez la disponibilité et consultez le détail complet du prix."
+      },
+      {
+        "title": "Soumettez votre demande",
+        "body": "Présentez-vous et indiquez les conducteurs."
+      },
+      {
+        "title": "Complétez la vérification",
+        "body": "Téléversez votre permis et les documents d'assurance exigés."
+      },
+      {
+        "title": "Recevez l'approbation",
+        "body": "Nous examinons votre demande personnellement, puis vous payez la location en toute sécurité."
+      },
+      {
+        "title": "Prenez possession de la voiture",
+        "body": "Nous faisons le tour de la voiture ensemble et signons le rapport d'état."
+      }
     ]
   },
   "testimonials": {
@@ -229,7 +262,13 @@
   },
   "booking": {
     "title": "Réserver la BMW M4",
-    "steps": ["Dates", "Prix", "Vos renseignements", "Documents", "Contrat"],
+    "steps": [
+      "Dates",
+      "Prix",
+      "Vos renseignements",
+      "Documents",
+      "Contrat"
+    ],
     "summary": "Détail du prix",
     "rental": "Location",
     "services": "Services additionnels",
@@ -263,5 +302,71 @@
     "yes": "Oui",
     "no": "Non",
     "none": "Aucun"
+  },
+  "auth": {
+    "signInTitle": "Connexion",
+    "signUpTitle": "Créer votre compte",
+    "resetTitle": "Réinitialiser le mot de passe",
+    "newPasswordTitle": "Choisir un nouveau mot de passe",
+    "email": "Courriel",
+    "password": "Mot de passe",
+    "fullName": "Nom complet",
+    "newPassword": "Nouveau mot de passe",
+    "signIn": "Se connecter",
+    "signUp": "Créer le compte",
+    "sendReset": "Envoyer le lien",
+    "savePassword": "Enregistrer",
+    "noAccount": "Pas encore de compte?",
+    "haveAccount": "Vous avez déjà un compte?",
+    "forgot": "Mot de passe oublié?",
+    "passwordHint": "Au moins 10 caractères.",
+    "consent": "J'accepte la collecte et l'utilisation de mes renseignements personnels telles que décrites dans la politique de confidentialité.",
+    "checkEmail": "Consultez vos courriels pour continuer. Si un compte existe pour cette adresse, un lien vous a été envoyé.",
+    "errorCredentials": "Courriel ou mot de passe incorrect.",
+    "errorInvalid": "Veuillez vérifier les renseignements saisis.",
+    "errorPassword": "Le mot de passe doit comporter au moins 10 caractères.",
+    "errorGeneric": "Une erreur est survenue. Veuillez réessayer.",
+    "errorLink": "Ce lien est invalide ou a expiré.",
+    "rateLimited": "Trop de tentatives. Veuillez patienter quelques minutes.",
+    "notConfigured": "Les comptes ne sont pas encore disponibles : le service d'authentification n'est pas connecté."
+  },
+  "account": {
+    "title": "Mon compte",
+    "welcome": "Bienvenue",
+    "reservations": "Mes réservations",
+    "noReservations": "Vous n'avez encore aucune réservation.",
+    "bookNow": "Réserver la M4",
+    "profile": "Profil",
+    "documents": "Mes documents",
+    "signOut": "Déconnexion",
+    "reference": "Référence",
+    "dates": "Dates",
+    "status": "Statut",
+    "total": "Total de la location",
+    "deposit": "Dépôt",
+    "view": "Voir",
+    "changePassword": "Changer le mot de passe",
+    "contact": "Nous joindre",
+    "verification": "Vérification",
+    "statuses": {
+      "draft": "Brouillon",
+      "requested": "Demande reçue",
+      "pending_verification": "Vérification requise",
+      "pending_approval": "En examen",
+      "pending_payment": "En attente de paiement",
+      "confirmed": "Confirmée",
+      "active": "En cours",
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "rejected": "Refusée",
+      "disputed": "En litige"
+    },
+    "verificationStatuses": {
+      "not_started": "Non commencée",
+      "pending": "En examen",
+      "approved": "Approuvée",
+      "rejected": "Refusée",
+      "more_info_requested": "Renseignements supplémentaires demandés"
+    }
   }
 }

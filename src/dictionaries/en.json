@@ -72,23 +72,56 @@
     "eyebrow": "Why rent with us",
     "title": "Considered in every detail",
     "items": [
-      { "title": "A true performance car", "body": "A BMW M4 Competition, prepared and presented for every rental." },
-      { "title": "Transparent pricing", "body": "Rental, taxes and the security deposit hold are shown separately before you commit." },
-      { "title": "Professional service", "body": "A direct contact from request to return. No call centres." },
-      { "title": "Secure reservations", "body": "Payments through Stripe. Documents are stored privately and reviewed by our team only." },
-      { "title": "Carefully maintained", "body": "Inspected before and after each rental, with a documented condition report." },
-      { "title": "Personal experience", "body": "Pickup handover, a walk-through of the car, and flexible scheduling where possible." }
+      {
+        "title": "A true performance car",
+        "body": "A BMW M4 Competition, prepared and presented for every rental."
+      },
+      {
+        "title": "Transparent pricing",
+        "body": "Rental, taxes and the security deposit hold are shown separately before you commit."
+      },
+      {
+        "title": "Professional service",
+        "body": "A direct contact from request to return. No call centres."
+      },
+      {
+        "title": "Secure reservations",
+        "body": "Payments through Stripe. Documents are stored privately and reviewed by our team only."
+      },
+      {
+        "title": "Carefully maintained",
+        "body": "Inspected before and after each rental, with a documented condition report."
+      },
+      {
+        "title": "Personal experience",
+        "body": "Pickup handover, a walk-through of the car, and flexible scheduling where possible."
+      }
     ]
   },
   "how": {
     "eyebrow": "How it works",
     "title": "Five steps to the driver's seat",
     "steps": [
-      { "title": "Select your dates", "body": "Check availability and see the full price breakdown." },
-      { "title": "Submit your request", "body": "Tell us about yourself and the drivers." },
-      { "title": "Complete verification", "body": "Upload your licence and the insurance documents we require." },
-      { "title": "Receive approval", "body": "We review your request personally, then you pay the rental securely." },
-      { "title": "Pick up your car", "body": "We walk through the car together and sign the condition report." }
+      {
+        "title": "Select your dates",
+        "body": "Check availability and see the full price breakdown."
+      },
+      {
+        "title": "Submit your request",
+        "body": "Tell us about yourself and the drivers."
+      },
+      {
+        "title": "Complete verification",
+        "body": "Upload your licence and the insurance documents we require."
+      },
+      {
+        "title": "Receive approval",
+        "body": "We review your request personally, then you pay the rental securely."
+      },
+      {
+        "title": "Pick up your car",
+        "body": "We walk through the car together and sign the condition report."
+      }
     ]
   },
   "testimonials": {
@@ -229,7 +262,13 @@
   },
   "booking": {
     "title": "Book the BMW M4",
-    "steps": ["Dates", "Price", "Your details", "Documents", "Agreement"],
+    "steps": [
+      "Dates",
+      "Price",
+      "Your details",
+      "Documents",
+      "Agreement"
+    ],
     "summary": "Price breakdown",
     "rental": "Rental",
     "services": "Additional services",
@@ -263,5 +302,71 @@
     "yes": "Yes",
     "no": "No",
     "none": "None"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "resetTitle": "Reset your password",
+    "newPasswordTitle": "Choose a new password",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "newPassword": "New password",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "sendReset": "Send reset link",
+    "savePassword": "Save password",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "forgot": "Forgot your password?",
+    "passwordHint": "At least 10 characters.",
+    "consent": "I agree to the collection and use of my personal information as described in the privacy policy.",
+    "checkEmail": "Check your email to continue. If an account exists for this address, a link is on its way.",
+    "errorCredentials": "Incorrect email or password.",
+    "errorInvalid": "Please check the information entered.",
+    "errorPassword": "The password must be at least 10 characters.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorLink": "This link is invalid or has expired.",
+    "rateLimited": "Too many attempts. Please wait a few minutes.",
+    "notConfigured": "Accounts are not available yet: the authentication service is not connected."
+  },
+  "account": {
+    "title": "My account",
+    "welcome": "Welcome",
+    "reservations": "My reservations",
+    "noReservations": "You have no reservations yet.",
+    "bookNow": "Book the M4",
+    "profile": "Profile",
+    "documents": "My documents",
+    "signOut": "Sign out",
+    "reference": "Reference",
+    "dates": "Dates",
+    "status": "Status",
+    "total": "Rental total",
+    "deposit": "Deposit",
+    "view": "View",
+    "changePassword": "Change password",
+    "contact": "Contact us",
+    "verification": "Verification",
+    "statuses": {
+      "draft": "Draft",
+      "requested": "Request received",
+      "pending_verification": "Verification needed",
+      "pending_approval": "Under review",
+      "pending_payment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "active": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rejected": "Declined",
+      "disputed": "Under dispute"
+    },
+    "verificationStatuses": {
+      "not_started": "Not started",
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "more_info_requested": "More information requested"
+    }
   }
 }

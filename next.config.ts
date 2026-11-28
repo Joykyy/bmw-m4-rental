@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   // classic dynamic model rather than Cache Components.
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Photo and document uploads go through server actions after an auth check.
+    serverActions: { bodySizeLimit: "16mb" },
+  },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
