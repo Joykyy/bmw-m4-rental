@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { runAction, staffContext, type ActionResult } from "@/lib/admin-guard";
 import { audit } from "@/lib/audit";
+import { createAgreementFor } from "@/lib/agreement-server";
 import { notifyReservation } from "@/lib/email/notify";
 import { getAllSettings } from "@/lib/data/admin-settings";
 import { localToUtc } from "@/lib/availability";
@@ -68,6 +69,9 @@ export async function approveReservation(reservationId: string, override?: strin
     const { error } = await db.from("reservations").update({ status: "pending_payment", approved_at: new Date().toISOString(), approved_by: user.id, payment_due_at: due, hold_expires_at: due }).eq("id", r.id);
     if (error) return { ok: false, error: "db_error" };
     await audit(user, "reservation.approve", "reservation", r.id, { override: override || null, payment_due_at: due });
+    // Prepare the agreement for signature right away when an active template exists.
+    const agreement = await createAgreementFor(db, r.id);
+    if (agreement.ok) await audit(user, "agreement.generate", "reservation", r.id, { agreement_id: agreement.agreementId, missing: agreement.missing });
     await notifyReservation("reservation_approved", r.id, { idempotencyKey: `approved:${r.id}` });
     done(r.id);
     return { ok: true };

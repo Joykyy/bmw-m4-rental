@@ -65,6 +65,29 @@ begin
   end;
 end $$;
 
+-- Agreements: seeded draft template is active and unreviewed; one live agreement per reservation; one signature per role.
+do $$ declare t uuid; r uuid; a uuid; begin
+  select id into t from public.agreement_templates where is_active and name = 'standard';
+  if t is null then raise exception 'FAIL: no active seeded template'; end if;
+  if (select legal_reviewed from public.agreement_templates where id = t) then raise exception 'FAIL: seeded template marked reviewed'; end if;
+  select id into r from public.reservations limit 1;
+  insert into public.rental_agreements (reservation_id, template_id, template_version, rendered_fr, rendered_en, content_hash, status)
+    values (r, t, 1, 'fr', 'en', 'h', 'sent') returning id into a;
+  begin
+    insert into public.rental_agreements (reservation_id, template_id, template_version, rendered_fr, rendered_en, content_hash, status) values (r, t, 1, 'fr', 'en', 'h2', 'sent');
+    raise exception 'FAIL: two live agreements';
+  exception when unique_violation then null; end;
+  insert into public.signatures (agreement_id, signer_role, signer_name, language_signed, consent_text, content_hash) values (a, 'renter', 'X', 'fr', 'c', 'h');
+  begin
+    insert into public.signatures (agreement_id, signer_role, signer_name, language_signed, consent_text, content_hash) values (a, 'renter', 'Y', 'fr', 'c', 'h');
+    raise exception 'FAIL: duplicate renter signature';
+  exception when unique_violation then null; end;
+  begin
+    insert into public.agreement_templates (name, version, body_fr, body_en, is_active) values ('standard', 99, 'x', 'y', true);
+    raise exception 'FAIL: two active templates';
+  exception when unique_violation then null; end;
+end $$;
+
 -- RLS: Alice sees only her own reservation and customer row.
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
@@ -74,6 +97,8 @@ do $$ begin
   if (select count(*) from public.maintenance_blocks) <> 0 then raise exception 'FAIL: customer sees maintenance'; end if;
   if (select count(*) from public.audit_logs) <> 0 then raise exception 'FAIL: customer sees audit log'; end if;
   if exists (select 1 from public.settings where key = 'compliance') then raise exception 'FAIL: compliance visible'; end if;
+  if (select count(*) from public.agreement_templates) <> 0 then raise exception 'FAIL: customer sees templates'; end if;
+  if (select count(*) from public.document_reviews) <> 0 then raise exception 'FAIL: customer sees document reviews'; end if;
 end $$;
 -- Alice cannot escalate her role or write reservations.
 do $$ begin

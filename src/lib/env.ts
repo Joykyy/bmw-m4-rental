@@ -18,6 +18,7 @@ export const integrations = {
   email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
   turnstile: Boolean(env.turnstileSiteKey && process.env.TURNSTILE_SECRET_KEY),
   maps: Boolean(env.mapsEmbedKey),
+  rateLimit: Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN),
 };
 
 export const stripeMode = (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_")
