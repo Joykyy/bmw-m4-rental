@@ -18,8 +18,8 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   experimental: {
-    // Photo and document uploads go through server actions after an auth check.
-    serverActions: { bodySizeLimit: "16mb" },
+    // Files upload directly to Storage with signed URLs; actions only carry small payloads.
+    serverActions: { bodySizeLimit: "1mb" },
   },
   images: {
     remotePatterns: supabaseHost

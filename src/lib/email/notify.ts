@@ -68,10 +68,14 @@ export async function notifyReservation(
 }
 
 /** Customer-level notification without a reservation (e.g. document review). */
-export async function notifyCustomer(key: TemplateKey, customerId: string, opts: { reason?: string | null } = {}) {
+export async function notifyCustomer(key: TemplateKey, customerId: string, opts: { reason?: string | null; idempotencyKey?: string; reservationId?: string } = {}) {
   try {
     const db = createSupabaseAdmin();
     if (!db) return;
+    if (opts.idempotencyKey) {
+      const { data: existing } = await db.from("notifications").select("id").eq("idempotency_key", opts.idempotencyKey).maybeSingle();
+      if (existing) return;
+    }
     const { data: c } = await db.from("customers").select("id, full_name, email, profiles(locale)").eq("id", customerId).single();
     if (!c) return;
     const profile = (Array.isArray(c.profiles) ? c.profiles[0] : c.profiles) as { locale: string } | null;
@@ -79,7 +83,7 @@ export async function notifyCustomer(key: TemplateKey, customerId: string, opts:
     const settings = await getSettings();
     const email = renderEmail(key, lang, { name: c.full_name?.split(" ")[0], reason: opts.reason, link: `${env.siteUrl}/${lang}/account/documents`, businessName: settings.business.name || "M4 Montréal" });
     const res = await sendEmail({ to: c.email, subject: email.subject, html: email.html, text: email.text });
-    await db.from("notifications").insert({ customer_id: c.id, template: key, locale: lang, to_email: c.email, subject: email.subject, status: res.sent ? "sent" : res.error === "email_not_configured" ? "skipped" : "failed", provider_id: res.id ?? null, error: res.error ?? null });
+    await db.from("notifications").insert({ customer_id: c.id, reservation_id: opts.reservationId ?? null, idempotency_key: opts.idempotencyKey ?? null, template: key, locale: lang, to_email: c.email, subject: email.subject, status: res.sent ? "sent" : res.error === "email_not_configured" ? "skipped" : "failed", provider_id: res.id ?? null, error: res.error ?? null });
   } catch (e) {
     console.error("notifyCustomer failed", key, e);
   }

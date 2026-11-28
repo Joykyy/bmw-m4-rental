@@ -2,7 +2,9 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { approveIncidentCharge, confirmIncidentBasis, createIncident, notifyRenterOfIncident, setIncidentStatus, updateIncident, uploadIncidentEvidence } from "@/lib/actions/admin/incidents";
+import { approveIncidentCharge, confirmIncidentBasis, createIncident, notifyRenterOfIncident, setIncidentStatus, updateIncident } from "@/lib/actions/admin/incidents";
+import { directUpload } from "@/lib/direct-upload";
+import { uploadErrors } from "@/components/site/document-upload";
 import type { Locale } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Label, Select, Textarea } from "@/components/ui/form";
@@ -83,15 +85,26 @@ export function IncidentEditor({ incident, locale, locked }: { incident: { id: s
 export function EvidenceUpload({ incidentId, locale }: { incidentId: string; locale: Locale }) {
   const t = mk(locale);
   const router = useRouter();
-  const [state, action, pending] = useActionState(async (prev: Awaited<ReturnType<typeof uploadIncidentEvidence>> | null, fd: FormData) => { const r = await uploadIncidentEvidence(prev, fd); router.refresh(); return r; }, null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_10rem] sm:items-end">
-      <input type="hidden" name="incident_id" value={incidentId} />
+    <form className="grid gap-3 sm:grid-cols-[1fr_10rem] sm:items-end" onSubmit={(e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+      start(async () => {
+        const res = await directUpload("incident_evidence", { incidentId }, files, { evidenceKind: String(fd.get("kind")), description: String(fd.get("description") || "") || undefined });
+        if (!res.ok) setError(res.error);
+        else { setError(res.rejected ? "some_rejected" : null); form.reset(); }
+        router.refresh();
+      });
+    }}>
       <div><Label htmlFor="ev-files">{t("Fichiers", "Files")}</Label><input id="ev-files" name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" className="block w-full text-sm text-silver file:mr-4 file:rounded-sm file:border file:border-line file:bg-graphite file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-[0.14em] file:text-paper" /></div>
       <Field label={t("Type", "Type")} htmlFor="ev-kind"><Select id="ev-kind" name="kind"><option value="photo">{t("Photo", "Photo")}</option><option value="estimate">{t("Soumission", "Estimate")}</option><option value="receipt">{t("Facture", "Receipt")}</option><option value="inspection">{t("Inspection", "Inspection")}</option><option value="document">{t("Document", "Document")}</option></Select></Field>
-      <Input name="description" placeholder={t("Description (facultatif)", "Description (optional)")} aria-label={t("Description", "Description")} className="sm:col-span-1" />
+      <Input name="description" placeholder={t("Description (facultatif)", "Description (optional)")} aria-label={t("Description", "Description")} />
       <Button type="submit" size="sm" variant="secondary" loading={pending}>{t("Téléverser", "Upload")}</Button>
-      {state && !state.ok && <Notice tone="danger" className="sm:col-span-2">{errs(locale)[state.error] ?? state.error}</Notice>}
+      {error && <Notice tone="danger" className="sm:col-span-2">{errs(locale)[error] ?? uploadErrors(locale)[error] ?? error}</Notice>}
     </form>
   );
 }

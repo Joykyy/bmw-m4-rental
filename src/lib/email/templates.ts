@@ -24,7 +24,9 @@ export type TemplateKey =
   | "incident_notice"
   | "refund_issued"
   | "cancellation_confirmed"
-  | "admin_new_request";
+  | "admin_new_request"
+  | "deposit_request"
+  | "document_expiring";
 
 export interface TemplateData {
   name?: string | null;
@@ -109,6 +111,14 @@ const T: Record<TemplateKey, Record<Lang, (d: TemplateData) => Copy>> = {
   cancellation_confirmed: {
     en: (d) => ({ subject: `Cancelled · ${d.reference}`, heading: "Your reservation is cancelled", body: `Reservation ${d.reference} is cancelled.${d.reason ? ` ${d.reason}` : ""} Any refund due under the cancellation policy is confirmed in a separate email once Stripe processes it.`, cta: "View reservation" }),
     fr: (d) => ({ subject: `Annulée · ${d.reference}`, heading: "Votre réservation est annulée", body: `La réservation ${d.reference} est annulée.${d.reason ? ` ${d.reason}` : ""} Tout remboursement prévu par la politique d'annulation sera confirmé dans un courriel distinct une fois traité par Stripe.`, cta: "Voir la réservation" }),
+  },
+  deposit_request: {
+    en: (d) => ({ subject: `Authorize your deposit · ${d.reference}`, heading: "Your deposit authorization is open", body: `Your pickup is on ${d.pickup}. You can now authorize the ${d.amount} security deposit hold on your credit card. It is not a charge. Please complete it before pickup.`, cta: "Authorize the deposit" }),
+    fr: (d) => ({ subject: `Autorisez votre dépôt · ${d.reference}`, heading: "L'autorisation du dépôt est ouverte", body: `Votre prise en charge est prévue le ${d.pickup}. Vous pouvez maintenant autoriser la préautorisation de ${d.amount} sur votre carte de crédit. Ce n'est pas un débit. Veuillez la compléter avant la prise en charge.`, cta: "Autoriser le dépôt" }),
+  },
+  document_expiring: {
+    en: () => ({ subject: "A document on file is expiring", heading: "Please update a document", body: "One of the documents on file (for example your licence or insurance) has expired or expires before your next rental. Please upload a current version in your dashboard.", cta: "Update my documents" }),
+    fr: () => ({ subject: "Un document au dossier expire", heading: "Veuillez mettre un document à jour", body: "Un des documents à votre dossier (par exemple votre permis ou votre assurance) est expiré ou expire avant votre prochaine location. Veuillez téléverser une version à jour dans votre espace client.", cta: "Mettre mes documents à jour" }),
   },
   admin_new_request: {
     en: (d) => ({ subject: `New request · ${d.reference}`, heading: "New reservation request", body: `${d.name ?? "A renter"} requested ${d.pickup} to ${d.return} (${d.amount}).`, cta: "Review in admin" }),

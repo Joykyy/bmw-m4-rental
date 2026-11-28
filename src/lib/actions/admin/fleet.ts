@@ -75,40 +75,7 @@ export async function saveVehicle(_: ActionResult<{ id: string }> | null, form: 
   });
 }
 
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
-export async function uploadVehicleImage(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  return runAction(async () => {
-    const { user, db } = await staffContext();
-    const vehicleId = z.uuid().parse(form.get("vehicle_id"));
-    const file = form.get("file");
-    if (!(file instanceof File) || file.size === 0) return { ok: false, error: "no_file" };
-    if (!IMAGE_TYPES.includes(file.type)) return { ok: false, error: "bad_type" };
-    if (file.size > 15 * 1024 * 1024) return { ok: false, error: "too_large" };
-    const ext = file.type.split("/")[1].replace("jpeg", "jpg");
-    const path = `${vehicleId}/${crypto.randomUUID()}.${ext}`;
-    const up = await db.storage.from("vehicle-media").upload(path, file, { contentType: file.type, upsert: false });
-    if (up.error) return { ok: false, error: "upload_failed" };
-    const { data: pub } = db.storage.from("vehicle-media").getPublicUrl(path);
-    const { count } = await db.from("vehicle_images").select("id", { count: "exact", head: true }).eq("vehicle_id", vehicleId);
-    const { error } = await db.from("vehicle_images").insert({
-      vehicle_id: vehicleId,
-      storage_path: path,
-      public_url: pub.publicUrl,
-      alt_fr: String(form.get("alt_fr") ?? "").slice(0, 200) || null,
-      alt_en: String(form.get("alt_en") ?? "").slice(0, 200) || null,
-      category: z.enum(["exterior", "interior", "dashboard", "seats", "wheels", "rear", "front", "side", "performance", "other"]).catch("exterior").parse(form.get("category")),
-      sort_order: count ?? 0,
-    });
-    if (error) {
-      await db.storage.from("vehicle-media").remove([path]);
-      return { ok: false, error: "db_error" };
-    }
-    await audit(user, "vehicle.image_upload", "vehicle", vehicleId, { path });
-    revalidatePath("/", "layout");
-    return { ok: true };
-  });
-}
 
 export async function deleteVehicleImage(imageId: string): Promise<ActionResult> {
   return runAction(async () => {

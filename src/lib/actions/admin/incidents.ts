@@ -6,7 +6,6 @@ import { runAction, staffContext, type ActionResult } from "@/lib/admin-guard";
 import { audit } from "@/lib/audit";
 import { notifyReservation } from "@/lib/email/notify";
 import { parseMoneyToCents } from "@/lib/money";
-import { EXT, sniffFile } from "@/lib/file-sniff";
 
 const id = z.uuid();
 const TYPES = ["damage", "excess_mileage", "late_return", "cleaning", "lost_key", "fuel", "other"] as const;
@@ -76,32 +75,6 @@ export async function updateIncident(incidentId: string, input: { description: s
   });
 }
 
-export async function uploadIncidentEvidence(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  return runAction(async () => {
-    const { user, db } = await staffContext();
-    const incidentId = id.parse(form.get("incident_id"));
-    const kind = z.enum(["photo", "inspection", "receipt", "estimate", "document"]).catch("document").parse(form.get("kind"));
-    const description = z.string().max(500).optional().catch(undefined).parse(form.get("description") || undefined);
-    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-    if (!files.length) return { ok: false, error: "no_file" };
-    const { data: inc } = await db.from("incidents").select("id, reservation_id").eq("id", incidentId).single();
-    if (!inc) return { ok: false, error: "not_found" };
-    let uploaded = 0;
-    for (const file of files.slice(0, 20)) {
-      if (file.size > 25 * 1024 * 1024) continue;
-      const type = await sniffFile(file);
-      if (!type) continue;
-      const path = `${inc.id}/${crypto.randomUUID()}.${EXT[type]}`;
-      const up = await db.storage.from("incident-evidence").upload(path, file, { contentType: type, upsert: false });
-      if (up.error) continue;
-      await db.from("incident_evidence").insert({ incident_id: inc.id, kind, storage_path: path, file_name: file.name.slice(0, 120), mime_type: type, description: description ?? null, uploaded_by: user.id });
-      uploaded++;
-    }
-    await audit(user, "incident.evidence_upload", "incident", inc.id, { uploaded, kind });
-    done(inc.id);
-    return uploaded === files.length ? { ok: true } : { ok: false, error: uploaded ? "some_rejected" : "bad_type" };
-  });
-}
 
 /** Emails the renter and shows the incident in their dashboard. Starts the response window. */
 export async function notifyRenterOfIncident(incidentId: string): Promise<ActionResult> {

@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { completeInspection, saveInspection, startInspection, uploadInspectionPhoto } from "@/lib/actions/admin/inspections";
+import { completeInspection, saveInspection, startInspection } from "@/lib/actions/admin/inspections";
+import { directUpload } from "@/lib/direct-upload";
+import { uploadErrors } from "@/components/site/document-upload";
 import { INSPECTION_AREAS, MIN_INSPECTION_PHOTOS, type Condition } from "@/lib/inspection";
 import type { Locale } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/button";
@@ -131,17 +133,24 @@ export function InspectionForm({ inspectionId, locale, initial, locked, previous
 export function InspectionPhotoUpload({ inspectionId, locale }: { inspectionId: string; locale: Locale }) {
   const t = mk(locale);
   const router = useRouter();
-  const [state, action, pending] = useActionState(async (prev: Awaited<ReturnType<typeof uploadInspectionPhoto>> | null, fd: FormData) => {
-    const r = await uploadInspectionPhoto(prev, fd);
-    router.refresh();
-    return r;
-  }, null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
-      <input type="hidden" name="inspection_id" value={inspectionId} />
+    <form className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onSubmit={(e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+      start(async () => {
+        const res = await directUpload("inspection_photo", { inspectionId }, files, { area: String(fd.get("area") || "") || undefined });
+        if (!res.ok) setError(res.error);
+        else { setError(res.rejected ? "some_rejected" : null); form.reset(); }
+        router.refresh();
+      });
+    }}>
       <div>
         <Label htmlFor="ins-files">{t("Photos (plusieurs à la fois)", "Photos (several at once)")}</Label>
-        <input id="ins-files" name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" className="block w-full text-sm text-silver file:mr-4 file:rounded-sm file:border file:border-line file:bg-graphite file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-[0.14em] file:text-paper" />
+        <input id="ins-files" name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic" className="block w-full text-sm text-silver file:mr-4 file:rounded-sm file:border file:border-line file:bg-graphite file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-[0.14em] file:text-paper" />
       </div>
       <Field label={t("Zone (facultatif)", "Area (optional)")} htmlFor="ins-area">
         <Select id="ins-area" name="area" defaultValue="">
@@ -150,7 +159,7 @@ export function InspectionPhotoUpload({ inspectionId, locale }: { inspectionId: 
         </Select>
       </Field>
       <Button type="submit" size="sm" variant="secondary" loading={pending}>{t("Téléverser", "Upload")}</Button>
-      {state && !state.ok && <Notice tone="danger" className="sm:col-span-3">{errText(locale)[state.error] ?? state.error}</Notice>}
+      {error && <Notice tone="danger" className="sm:col-span-3">{errText(locale)[error] ?? uploadErrors(locale)[error] ?? error}</Notice>}
     </form>
   );
 }

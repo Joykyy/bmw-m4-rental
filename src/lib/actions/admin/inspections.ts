@@ -5,7 +5,6 @@ import { z } from "zod";
 import { runAction, staffContext, type ActionResult } from "@/lib/admin-guard";
 import { audit } from "@/lib/audit";
 import { INSPECTION_AREAS, MIN_INSPECTION_PHOTOS } from "@/lib/inspection";
-import { EXT, sniffFile } from "@/lib/file-sniff";
 
 const id = z.uuid();
 const kindSchema = z.enum(["pickup", "return"]);
@@ -66,39 +65,6 @@ export async function saveInspection(inspectionId: string, input: z.input<typeof
   });
 }
 
-export async function uploadInspectionPhoto(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  return runAction(async () => {
-    const { user, db } = await staffContext();
-    const inspectionId = id.parse(form.get("inspection_id"));
-    const area = z.string().max(60).optional().catch(undefined).parse(form.get("area") || undefined);
-    const caption = z.string().max(300).optional().catch(undefined).parse(form.get("caption") || undefined);
-    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-    if (!files.length) return { ok: false, error: "no_file" };
-    if (files.length > 20) return { ok: false, error: "too_many" };
-    const { data: ins } = await db.from("vehicle_inspections").select("id, reservation_id, kind, completed_at").eq("id", inspectionId).single();
-    if (!ins) return { ok: false, error: "not_found" };
-    if (ins.completed_at) return { ok: false, error: "locked" };
-    let itemId: string | null = null;
-    if (area) {
-      const { data: item } = await db.from("inspection_items").select("id").eq("inspection_id", ins.id).eq("area", area).maybeSingle();
-      itemId = item?.id ?? null;
-    }
-    let uploaded = 0;
-    for (const file of files) {
-      if (file.size > 15 * 1024 * 1024) continue;
-      const type = await sniffFile(file);
-      if (!type || type === "application/pdf") continue;
-      const path = `${ins.reservation_id}/${ins.kind}/${crypto.randomUUID()}.${EXT[type]}`;
-      const up = await db.storage.from("inspection-photos").upload(path, file, { contentType: type, upsert: false });
-      if (up.error) continue;
-      await db.from("inspection_photos").insert({ inspection_id: ins.id, item_id: itemId, storage_path: path, caption: caption ?? null });
-      uploaded++;
-    }
-    await audit(user, `inspection.${ins.kind}.photos`, "reservation", ins.reservation_id, { inspection_id: ins.id, uploaded, rejected: files.length - uploaded });
-    done(ins.reservation_id, ins.kind);
-    return uploaded === files.length ? { ok: true } : { ok: false, error: uploaded ? "some_rejected" : "bad_type" };
-  });
-}
 
 /**
  * Locks the inspection. Requires odometer, fuel, every area checked and the

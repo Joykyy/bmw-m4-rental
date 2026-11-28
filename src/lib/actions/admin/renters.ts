@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { notifyCustomer } from "@/lib/email/notify";
 import { getAllSettings } from "@/lib/data/admin-settings";
 import { allApproved, docChecklist, requiredDocTypes } from "@/lib/verification";
-import { advanceVerifiedReservations } from "@/lib/actions/documents";
+import { advanceVerifiedReservations } from "@/lib/verification-server";
 
 const id = z.uuid();
 const reasonSchema = z.string().trim().min(3).max(1000);
